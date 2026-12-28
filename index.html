@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulado de Termoquímica — EEMTI Dr. João Almir</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              900: '#0b3d24',
+              800: '#115230',
+              700: '#15643b',
+              600: '#1c7c4a',
+              100: '#e6f4ec',
+              50: '#f2f9f5'
+            },
+            accent: {
+              600: '#c86a0f',
+              500: '#e07b19',
+              100: '#fef1e2'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f7f5;
+      color: #1a2e22;
+    }
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .option-card:hover:not(.selected) {
+      border-color: #1c7c4a;
+      background-color: #f2f9f5;
+    }
+    .option-card.selected {
+      border-color: #15643b;
+      background-color: #e6f4ec;
+      box-shadow: 0 0 0 2px rgba(21, 100, 59, 0.18);
+    }
+    .option-card.selected .option-letter {
+      background-color: #15643b;
+      color: #ffffff;
+      border-color: #15643b;
+    }
+    .gabarito-dot {
+      transition: all 0.15s ease;
+    }
+    .gabarito-dot.answered {
+      background-color: #15643b;
+      color: #ffffff;
+      border-color: #15643b;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header Institucional -->
+  <header class="bg-brand-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-white text-brand-800 flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0 border-2 border-accent-500">
+          JA
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold truncate">
+            CREDE 05 • São Benedito – CE • Recuperação Final
+          </p>
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">
+            EEMTI Dr. João Almir de Freitas Brandão
+          </h1>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5" aria-label="Navegação principal">
+        <button id="nav-start" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/15 hover:bg-white/25 text-white">
+          Início
+        </button>
+        <button id="nav-quiz" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer hover:bg-white/20 text-emerald-100">
+          Prova
+        </button>
+        <button id="nav-db" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer hover:bg-white/20 text-emerald-100 flex items-center gap-1.5">
+          <span>Base de Dados</span>
+          <span id="db-count-badge" class="bg-accent-500 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- VIEW: INÍCIO / IDENTIFICAÇÃO -->
+    <section id="view-start" class="fade-in max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 overflow-hidden">
+        <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 px-6 py-7 text-white relative">
+          <span class="inline-block bg-accent-500 text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
+            Avaliação de Recuperação Final
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Química • Termoquímica
+          </h2>
+          <p class="text-emerald-100 mt-1.5 text-sm sm:text-base">
+            Conceitos Básicos • 10 questões de múltipla escolha (A a E) • Valor: 10,0 pontos
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-7">
+          <div class="bg-brand-50 border border-brand-100 rounded-xl p-4 mb-6 text-sm text-brand-900 leading-relaxed">
+            <strong class="font-semibold">Instruções:</strong> A prova contém <strong>10 questões</strong> (1,0 ponto cada), apenas uma alternativa correta por questão. Informe seus dados abaixo para iniciar. Ao finalizar, sua nota e participação ficam registradas na <strong>Base de Dados</strong> deste navegador.
+          </div>
+
+          <form id="start-form" class="space-y-4" novalidate>
+            <div>
+              <label for="input-name" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                Nome completo do participante <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="input-name"
+                type="text"
+                required
+                placeholder="Ex.: Maria Clara Silva Souza"
+                autocomplete="name"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 text-sm sm:text-base"
+              />
+              <p id="name-error" class="hidden text-xs text-red-600 font-medium mt-1">
+                Por favor, informe o nome do participante para começar o simulado.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="input-class" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                  Turma <span class="text-gray-400 font-normal">(opcional)</span>
+                </label>
+                <input
+                  id="input-class"
+                  type="text"
+                  placeholder="Ex.: 2ª Série A"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 text-sm sm:text-base"
+                />
+              </div>
+              <div>
+                <label for="input-roll" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                  Nº de Chamada <span class="text-gray-400 font-normal">(opcional)</span>
+                </label>
+                <input
+                  id="input-roll"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="Ex.: 14"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 text-sm sm:text-base"
+                />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button
+                type="submit"
+                class="flex-1 bg-brand-700 hover:bg-brand-800 text-white font-bold py-3 px-6 rounded-xl shadow-sm transition cursor-pointer text-sm sm:text-base"
+              >
+                Iniciar Simulado
+              </button>
+              <button
+                id="btn-go-db-from-start"
+                type="button"
+                class="sm:w-auto bg-white hover:bg-gray-50 text-brand-800 border border-brand-700/30 font-semibold py-3 px-5 rounded-xl transition cursor-pointer text-sm sm:text-base"
+              >
+                Ver Notas Registradas
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-gray-500 mt-4 px-2">
+        Os registros ficam salvos localmente neste navegador (dispositivo). Para exportar uma planilha, acesse a aba <strong>Base de Dados</strong>.
+      </p>
+    </section>
+
+    <!-- VIEW: PROVA / SIMULADO -->
+    <section id="view-quiz" class="hidden fade-in">
+      <!-- Barra do participante + Gabarito rápido -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-5 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-100">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-brand-700 font-bold">Participante em andamento</p>
+            <h2 id="quiz-student-display" class="text-lg font-bold text-gray-900 leading-tight">—</h2>
+            <p id="quiz-meta-display" class="text-xs text-gray-500 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <p class="text-xs text-gray-500 font-medium">Progresso</p>
+              <p id="quiz-progress-text" class="text-sm font-bold text-brand-800">0 / 10 respondidas</p>
+            </div>
+            <div class="w-24 sm:w-28 h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gabarito interativo -->
+        <div class="pt-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-gray-600 uppercase tracking-wider">Folha de Respostas (clique para ir à questão)</span>
+            <span class="text-xs text-gray-400">1,0 pt cada</span>
+          </div>
+          <div id="gabarito-strip" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Lista de Questões -->
+      <div id="questions-container" class="space-y-5"></div>
+
+      <!-- Rodapé de Envio -->
+      <div class="mt-7 bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-gray-600 text-center sm:text-left">
+          <strong class="text-gray-900">Lembrete final:</strong> Confira se marcou todas as 10 questões antes de enviar.
+          <span class="inline-block ml-1 bg-brand-50 text-brand-800 border border-brand-100 px-2 py-0.5 rounded font-semibold text-xs">ΔH = Hₚ − Hᵣ</span>
+        </div>
+        <button
+          id="btn-submit-quiz"
+          type="button"
+          class="w-full sm:w-auto bg-accent-500 hover:bg-accent-600 text-white font-bold py-3 px-7 rounded-xl shadow-sm transition cursor-pointer text-sm sm:text-base"
+        >
+          Finalizar e Salvar Nota
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: RESULTADO INDIVIDUAL -->
+    <section id="view-result" class="hidden fade-in max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 overflow-hidden mb-6">
+        <div id="result-banner" class="bg-brand-800 text-white px-6 py-7 text-center">
+          <p class="text-xs uppercase tracking-widest text-emerald-200 font-bold mb-1">Resultado Registrado na Base de Dados</p>
+          <h2 id="result-student-name" class="text-2xl sm:text-3xl font-extrabold">—</h2>
+          <p id="result-student-meta" class="text-sm text-emerald-100 mt-1">—</p>
+
+          <div class="mt-6 inline-flex flex-col items-center bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-8 py-4">
+            <span class="text-xs uppercase tracking-wider text-emerald-100 font-semibold">Nota Final</span>
+            <span id="result-score" class="text-4xl sm:text-5xl font-extrabold tracking-tight mt-0.5">0,0</span>
+            <span id="result-fraction" class="text-sm text-emerald-100 mt-1">de 10,0 pontos (0/10 acertos)</span>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span id="result-status-pill" class="inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white text-brand-900">
+              —
+            </span>
+            <span id="result-sync-pill" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/25">
+              Salvo localmente
+            </span>
+          </div>
+        </div>
+
+        <div class="p-5 flex flex-wrap items-center justify-center gap-3 bg-gray-50 border-t border-gray-100">
+          <button
+            id="btn-new-participant"
+            type="button"
+            class="bg-brand-700 hover:bg-brand-800 text-white font-bold py-2.5 px-5 rounded-xl transition cursor-pointer text-sm"
+          >
+            Novo Participante
+          </button>
+          <button
+            id="btn-view-db-from-result"
+            type="button"
+            class="bg-white hover:bg-gray-100 text-brand-800 border border-brand-700/30 font-semibold py-2.5 px-5 rounded-xl transition cursor-pointer text-sm"
+          >
+            Abrir Base de Dados
+          </button>
+        </div>
+      </div>
+
+      <!-- Revisão comentada -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-5 sm:p-6">
+        <h3 class="text-base sm:text-lg font-bold text-gray-900 mb-4">Revisão do Gabarito</h3>
+        <div id="result-review-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: BASE DE DADOS / PAINEL DO PROFESSOR -->
+    <section id="view-db" class="hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">Base de Dados de Participantes</h2>
+          <p class="text-sm text-gray-600">Acompanhe quem realizou o simulado, data/hora de envio e notas obtidas.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-config-sheets"
+            type="button"
+            class="bg-white hover:bg-brand-50 text-brand-800 border border-brand-700/30 font-semibold py-2 px-4 rounded-xl text-sm transition cursor-pointer flex items-center gap-1.5"
+          >
+            <span id="sheets-status-dot" class="w-2 h-2 rounded-full bg-gray-400 inline-block"></span>
+            <span id="sheets-btn-label">Conectar Planilha</span>
+          </button>
+          <button
+            id="btn-export-csv"
+            type="button"
+            class="bg-brand-700 hover:bg-brand-800 text-white font-semibold py-2 px-4 rounded-xl text-sm transition cursor-pointer"
+          >
+            Exportar CSV
+          </button>
+          <button
+            id="btn-clear-db"
+            type="button"
+            class="bg-white hover:bg-red-50 text-red-700 border border-red-200 font-semibold py-2 px-4 rounded-xl text-sm transition cursor-pointer"
+          >
+            Limpar Base
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-900/10">
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Participantes</p>
+          <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-brand-800 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-900/10">
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Média Geral</p>
+          <p id="kpi-avg" class="text-2xl sm:text-3xl font-extrabold text-brand-800 mt-1">—</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-900/10">
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Maior Nota</p>
+          <p id="kpi-max" class="text-2xl sm:text-3xl font-extrabold text-accent-600 mt-1">—</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-900/10">
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Aprovação (≥ 6,0)</p>
+          <p id="kpi-pass-rate" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">—</p>
+        </div>
+      </div>
+
+      <!-- Filtros e Tabela -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 overflow-hidden">
+        <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row gap-3">
+          <input
+            id="db-search"
+            type="text"
+            placeholder="Buscar por nome ou turma..."
+            class="flex-1 px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+          />
+          <select
+            id="db-sort"
+            class="px-3.5 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
+          >
+            <option value="newest">Mais recentes</option>
+            <option value="score_desc">Maior nota</option>
+            <option value="score_asc">Menor nota</option>
+            <option value="name_asc">Nome (A–Z)</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-brand-50 text-brand-900 border-b border-emerald-900/10">
+                <th class="py-3 px-4 font-bold">Participante</th>
+                <th class="py-3 px-3 font-bold">Turma</th>
+                <th class="py-3 px-3 font-bold text-center">Nº</th>
+                <th class="py-3 px-3 font-bold">Data / Hora</th>
+                <th class="py-3 px-3 font-bold text-center">Acertos</th>
+                <th class="py-3 px-3 font-bold text-center">Nota</th>
+                <th class="py-3 px-3 font-bold text-center">Situação</th>
+                <th class="py-3 px-4 font-bold text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="db-table-body" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+
+        <div id="db-empty-state" class="py-12 px-6 text-center">
+          <div class="w-12 h-12 rounded-full bg-brand-50 text-brand-700 mx-auto flex items-center justify-center mb-3 text-xl font-bold">
+            📋
+          </div>
+          <p class="font-bold text-gray-800">Nenhum participante registrado ainda</p>
+          <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">
+            Quando alguém preencher o nome e concluir o simulado, a nota e o horário de envio aparecerão automaticamente aqui.
+          </p>
+          <button
+            id="btn-start-from-empty"
+            type="button"
+            class="mt-4 bg-brand-700 hover:bg-brand-800 text-white font-semibold py-2 px-5 rounded-xl text-sm transition cursor-pointer"
+          >
+            Realizar Simulado Agora
+          </button>
+        </div>
+      </div>
+
+      <p class="text-xs text-gray-500 mt-4 leading-relaxed">
+        <strong>Observação sobre armazenamento:</strong> Esta base de dados é salva localmente no navegador (<code class="bg-gray-200/70 px-1 rounded">localStorage</code>). Se vários alunos usarem o mesmo computador/tablet, todos ficam registrados juntos aqui. Para coletar respostas de celulares diferentes pela internet em um único lugar, você pode exportar o CSV ou integrar com Google Forms/Planilhas.
+      </p>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-emerald-900/10 bg-white py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+      <span>EEMTI Dr. João Almir de Freitas Brandão • Recuperação Final — Química (Termoquímica)</span>
+      <span>10 questões • 10,0 pontos</span>
+    </div>
+  </footer>
+
+  <!-- Modal genérico -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h3 id="modal-title" class="text-lg font-bold text-gray-900">Título</h3>
+        <button id="modal-close-x" type="button" class="text-gray-400 hover:text-gray-700 text-xl leading-none font-bold px-1 cursor-pointer" aria-label="Fechar">×</button>
+      </div>
+      <div id="modal-body" class="text-sm text-gray-700 space-y-3"></div>
+      <div id="modal-actions" class="mt-5 flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-brand-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg max-w-xs fade-in"></div>
+
+  <script>
+    const STORAGE_KEY = 'eemti_termoquimica_simulado_db_v1';
+    const WEBHOOK_KEY = 'eemti_termoquimica_webhook_url_v1';
+    // Opcional: cole aqui a URL do seu Google Apps Script (Web App) para que todos os celulares enviem direto para a planilha
+    const DEFAULT_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwfMpRO8W3DAqD475ddyQZ0e5_QDMX3aS3T7w9loZFEasbJhgVwzDp_gKVn2ic2Osd8DA/exec';
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        num: '01',
+        tag: 'DEFINIÇÃO',
+        text: 'A Termoquímica é a área da Química que estuda principalmente:',
+        options: [
+          { letter: 'A', text: 'A velocidade com que as reações químicas acontecem em laboratório.' },
+          { letter: 'B', text: 'As trocas de calor (energia térmica) envolvidas nas reações químicas e nas mudanças de estado físico.' },
+          { letter: 'C', text: 'O equilíbrio entre ácidos e bases em soluções aquosas.' },
+          { letter: 'D', text: 'A massa molar dos elementos químicos na tabela periódica.' },
+          { letter: 'E', text: 'Os métodos de separação de misturas homogêneas e heterogêneas.' }
+        ],
+        correct: 'B',
+        explanation: 'A Termoquímica estuda o calor absorvido ou liberado nas reações químicas e nas mudanças de estado físico.'
+      },
+      {
+        id: 2,
+        num: '02',
+        tag: 'REAÇÃO EXOTÉRMICA',
+        text: 'Uma reação química é classificada como exotérmica quando ela:',
+        options: [
+          { letter: 'A', text: 'Libera calor para o ambiente, fazendo com que o meio fique mais quente.' },
+          { letter: 'B', text: 'Absorve calor do ambiente, resfriando o recipiente onde ocorre.' },
+          { letter: 'C', text: 'Não apresenta nenhuma troca de energia térmica com o meio externo.' },
+          { letter: 'D', text: 'Acontece apenas na presença de luz solar intensa.' },
+          { letter: 'E', text: 'Faz com que a massa dos reagentes desapareça ao final do processo.' }
+        ],
+        correct: 'A',
+        explanation: 'Reações exotérmicas liberam energia térmica para fora do sistema, aquecendo o ambiente.'
+      },
+      {
+        id: 3,
+        num: '03',
+        tag: 'REAÇÃO ENDOTÉRMICA',
+        text: 'Durante um processo químico ou físico classificado como endotérmico, ocorre:',
+        options: [
+          { letter: 'A', text: 'Liberação de calor dos reagentes para o ambiente externo.' },
+          { letter: 'B', text: 'Aumento imediato da temperatura da mão ao tocar o recipiente.' },
+          { letter: 'C', text: 'Absorção de calor do ambiente pelo sistema em transformação.' },
+          { letter: 'D', text: 'Produção obrigatória de chama, fumaça ou faísca.' },
+          { letter: 'E', text: 'Transformação de vapor em líquido com liberação de energia.' }
+        ],
+        correct: 'C',
+        explanation: 'Nos processos endotérmicos, o sistema absorve calor do meio externo para ocorrer.'
+      },
+      {
+        id: 4,
+        num: '04',
+        tag: 'SINAL DE ΔH',
+        text: 'A variação de entalpia (ΔH) permite identificar se uma reação libera ou absorve calor. Uma reação exotérmica e uma reação endotérmica apresentam, respectivamente:',
+        options: [
+          { letter: 'A', text: 'ΔH = 0 e ΔH > 0.' },
+          { letter: 'B', text: 'ΔH > 0 e ΔH < 0.' },
+          { letter: 'C', text: 'ΔH > 0 e ΔH = 0.' },
+          { letter: 'D', text: 'ΔH < 0 e ΔH > 0.' },
+          { letter: 'E', text: 'ΔH < 0 e ΔH = 0.' }
+        ],
+        correct: 'D',
+        explanation: 'Exotérmica libera calor (ΔH < 0, negativo) e endotérmica absorve calor (ΔH > 0, positivo).'
+      },
+      {
+        id: 5,
+        num: '05',
+        tag: 'COTIDIANO',
+        text: 'Assinale a alternativa que apresenta um exemplo de processo exotérmico do nosso dia a dia:',
+        options: [
+          { letter: 'A', text: 'O derretimento de um cubo de gelo sobre a mesa.' },
+          { letter: 'B', text: 'A secagem de roupas molhadas no varal exposto ao sol.' },
+          { letter: 'C', text: 'A fotossíntese realizada pelas folhas das plantas.' },
+          { letter: 'D', text: 'O cozimento de alimentos em uma panela sobre o fogo.' },
+          { letter: 'E', text: 'A queima (combustão) do gás de cozinha na boca do fogão.' }
+        ],
+        correct: 'E',
+        explanation: 'Toda combustão (queima) libera calor para o ambiente, sendo um processo exotérmico.'
+      },
+      {
+        id: 6,
+        num: '06',
+        tag: 'COTIDIANO',
+        text: 'Quando o álcool líquido evapora rapidamente sobre a pele, sentimos uma sensação de frescor. Isso acontece porque a evaporação do álcool é um processo:',
+        options: [
+          { letter: 'A', text: 'Exotérmico, pois libera calor da pele para o ar.' },
+          { letter: 'B', text: 'Endotérmico, pois absorve calor da pele para acontecer.' },
+          { letter: 'C', text: 'Neutro, pois não envolve nenhuma troca de energia térmica.' },
+          { letter: 'D', text: 'De combustão, pois reage com o oxigênio da pele.' },
+          { letter: 'E', text: 'De solidificação, pois o álcool congela sobre a pele.' }
+        ],
+        correct: 'B',
+        explanation: 'Para evaporar (líquido → vapor), o álcool absorve calor da pele (endotérmico), causando frescor.'
+      },
+      {
+        id: 7,
+        num: '07',
+        tag: 'GRÁFICO DE ENTALPIA',
+        text: 'Observe o diagrama de entalpia (H) abaixo:',
+        afterVisualText: 'De acordo com o gráfico, é correto afirmar que a reação representada é:',
+        visual: 'enthalpy-chart',
+        options: [
+          { letter: 'A', text: 'Endotérmica, pois a entalpia dos produtos é maior que a dos reagentes.' },
+          { letter: 'B', text: 'Exotérmica, pois apresenta ΔH maior que zero.' },
+          { letter: 'C', text: 'Exotérmica, pois a entalpia dos produtos é menor que a dos reagentes.' },
+          { letter: 'D', text: 'Endotérmica, pois o sistema libera calor para o ambiente.' },
+          { letter: 'E', text: 'Atérmica, pois não há variação de entalpia na reação.' }
+        ],
+        correct: 'C',
+        explanation: 'Como a energia dos produtos (Hₚ) está abaixo da dos reagentes (Hᵣ), ΔH < 0 e a reação é exotérmica.'
+      },
+      {
+        id: 8,
+        num: '08',
+        tag: 'CÁLCULO DE ΔH',
+        text: 'Em uma reação química, a entalpia total dos reagentes (Hᵣ) é igual a 80 kJ e a entalpia total dos produtos (Hₚ) é igual a 120 kJ. Usando a expressão abaixo, determine o valor de ΔH e a classificação da reação:',
+        visual: 'formula-box',
+        options: [
+          { letter: 'A', text: 'ΔH = +40 kJ; reação endotérmica.' },
+          { letter: 'B', text: 'ΔH = −40 kJ; reação exotérmica.' },
+          { letter: 'C', text: 'ΔH = +200 kJ; reação endotérmica.' },
+          { letter: 'D', text: 'ΔH = −200 kJ; reação exotérmica.' },
+          { letter: 'E', text: 'ΔH = +40 kJ; reação exotérmica.' }
+        ],
+        correct: 'A',
+        explanation: 'ΔH = Hₚ − Hᵣ = 120 − 80 = +40 kJ. Como ΔH > 0, a reação é endotérmica.'
+      },
+      {
+        id: 9,
+        num: '09',
+        tag: 'MUDANÇAS DE ESTADO',
+        text: 'Sobre as mudanças de estado físico da água e o calor envolvido em cada uma delas, assinale a alternativa correta:',
+        options: [
+          { letter: 'A', text: 'A fusão (gelo virando água líquida) libera calor para o ambiente.' },
+          { letter: 'B', text: 'A ebulição (água líquida virando vapor) é um processo exotérmico.' },
+          { letter: 'C', text: 'A solidificação (água líquida virando gelo) absorve calor do congelador.' },
+          { letter: 'D', text: 'A fusão e a vaporização são processos endotérmicos, pois absorvem calor.' },
+          { letter: 'E', text: 'A condensação (vapor virando água líquida) é um processo endotérmico.' }
+        ],
+        correct: 'D',
+        explanation: 'Tanto a fusão (sólido → líquido) quanto a vaporização (líquido → gasoso) absorvem calor (endotérmicas).'
+      },
+      {
+        id: 10,
+        num: '10',
+        tag: 'EQUAÇÃO TERMOQUÍMICA',
+        text: 'Observe a equação termoquímica da queima (combustão completa) do carbono presente no carvão:',
+        afterVisualText: 'Com base nessa equação, é correto concluir que:',
+        visual: 'equation-box',
+        options: [
+          { letter: 'A', text: 'A reação absorve 394 kJ de calor para cada mol de CO₂ formado.' },
+          { letter: 'B', text: 'A reação é endotérmica por causa do sinal negativo de ΔH.' },
+          { letter: 'C', text: 'O produto (CO₂) possui maior entalpia do que os reagentes juntos.' },
+          { letter: 'D', text: 'Não há liberação nem absorção de energia nessa transformação.' },
+          { letter: 'E', text: 'A reação libera 394 kJ de calor para cada mol de CO₂ formado.' }
+        ],
+        correct: 'E',
+        explanation: 'O sinal negativo em ΔH = −394 kJ/mol indica liberação de 394 kJ de calor por mol de CO₂ formado.'
+      }
+    ];
+
+    // Estado da aplicação
+    let state = {
+      activeView: 'start',
+      currentAttempt: null, // { name, turma, roll, startedAt, answers: { [qId]: 'A' } }
+      lastResult: null,
+      db: []
+    };
+
+    // Referências seguras ao DOM
+    const views = {
+      start: document.getElementById('view-start'),
+      quiz: document.getElementById('view-quiz'),
+      result: document.getElementById('view-result'),
+      db: document.getElementById('view-db')
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatScore(num) {
+      return Number(num).toFixed(1).replace('.', ',');
+    }
+
+    function formatDateTime(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return iso || '—';
+      }
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
+      } catch {
+        showToast('Não foi possível salvar no armazenamento local deste navegador.');
+      }
+      updateDbBadge();
+    }
+
+    function updateDbBadge() {
+      const badge = document.getElementById('db-count-badge');
+      badge.textContent = String(state.db.length);
+    }
+
+    function getWebhookUrl() {
+      try {
+        const saved = localStorage.getItem(WEBHOOK_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch {}
+      return DEFAULT_SHEETS_WEBHOOK_URL.trim();
+    }
+
+    function saveWebhookUrl(url) {
+      try {
+        if (url && url.trim()) {
+          localStorage.setItem(WEBHOOK_KEY, url.trim());
+        } else {
+          localStorage.removeItem(WEBHOOK_KEY);
+        }
+      } catch {}
+      updateSheetsStatusUI();
+    }
+
+    function updateSheetsStatusUI() {
+      const url = getWebhookUrl();
+      const dot = document.getElementById('sheets-status-dot');
+      const label = document.getElementById('sheets-btn-label');
+      if (!dot || !label) return;
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 inline-block';
+        label.textContent = 'Planilha Conectada';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-gray-400 inline-block';
+        label.textContent = 'Conectar Planilha';
+      }
+    }
+
+    async function sendToGoogleSheet(record) {
+      const url = getWebhookUrl();
+      if (!url) return 'local';
+      try {
+        const payload = {
+          dataHora: formatDateTime(record.submittedAt),
+          nome: record.name,
+          turma: record.turma || '',
+          numero: record.roll || '',
+          acertos: record.hits,
+          nota: record.score,
+          situacao: record.score >= 6 ? 'Aprovado' : 'Reforço',
+          respostas: QUESTIONS.map(q => record.answers[q.id] || '')
+        };
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return 'sent';
+      } catch {
+        return 'error';
+      }
+    }
+
+    function openSheetsConfigModal() {
+      const current = getWebhookUrl();
+      openModal({
+        title: 'Conectar Google Planilhas (Celulares Diferentes)',
+        bodyHtml: `
+          <p class="text-gray-700">Cole abaixo a <strong>URL do app da Web</strong> gerada no Google Apps Script da sua planilha para receber as notas de qualquer celular em tempo real.</p>
+          <div>
+            <label for="webhook-input" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">URL do Google Apps Script</label>
+            <input id="webhook-input" type="url" value="${escapeHtml(current)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          </div>
+          <p class="text-xs text-gray-500">Para compartilhar o simulado pronto com os alunos, você também pode colar essa mesma URL na variável <code class="bg-gray-100 px-1 rounded">DEFAULT_SHEETS_WEBHOOK_URL</code> dentro do arquivo HTML.</p>
+        `,
+        actions: [
+          {
+            label: 'Desconectar',
+            className: 'bg-white border border-red-200 text-red-700 font-semibold py-2 px-4 rounded-xl text-sm hover:bg-red-50 cursor-pointer',
+            onClick: () => {
+              saveWebhookUrl('');
+              showToast('Planilha desconectada. Salvamento voltou ao modo local.');
+            }
+          },
+          {
+            label: 'Salvar URL',
+            className: 'bg-brand-700 hover:bg-brand-800 text-white font-bold py-2 px-4 rounded-xl text-sm cursor-pointer',
+            onClick: () => {
+              const inp = document.getElementById('webhook-input');
+              const val = (inp ? inp.value : '').trim();
+              if (val && !val.startsWith('https://script.google.com/')) {
+                showToast('Informe uma URL válida começando com https://script.google.com/');
+                return;
+              }
+              saveWebhookUrl(val);
+              showToast(val ? 'Planilha online conectada com sucesso!' : 'Modo local ativado.');
+            }
+          }
+        ]
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function openModal({ title, bodyHtml, actions }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const actEl = document.getElementById('modal-actions');
+      actEl.innerHTML = '';
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = a.label;
+        btn.className = a.className;
+        btn.addEventListener('click', () => {
+          if (a.onClick) a.onClick();
+          if (a.close !== false) closeModal();
+        });
+        actEl.appendChild(btn);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      Object.entries(views).forEach(([key, el]) => {
+        el.classList.toggle('hidden', key !== viewName);
+      });
+
+      const navStart = document.getElementById('nav-start');
+      const navQuiz = document.getElementById('nav-quiz');
+      const navDb = document.getElementById('nav-db');
+
+      navQuiz.classList.toggle('hidden', !state.currentAttempt);
+
+      const setActive = (el, active) => {
+        el.classList.toggle('bg-white/20', active);
+        el.classList.toggle('text-white', active);
+        el.classList.toggle('text-emerald-100', !active);
+      };
+
+      setActive(navStart, viewName === 'start' || viewName === 'result');
+      setActive(navQuiz, viewName === 'quiz');
+      setActive(navDb, viewName === 'db');
+
+      if (viewName === 'db') {
+        renderDB();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderVisualBlock(type) {
+      if (type === 'enthalpy-chart') {
+        return `
+          <div class="my-4 bg-white border border-gray-200 rounded-xl p-4 max-w-md mx-auto">
+            <svg viewBox="0 0 360 190" class="w-full h-auto" role="img" aria-label="Diagrama de entalpia mostrando reagentes acima dos produtos com delta H menor que zero">
+              <defs>
+                <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#155734"></path>
+                </marker>
+                <marker id="arrowOrangeDown" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#d97706"></path>
+                </marker>
+                <marker id="arrowOrangeUp" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#d97706"></path>
+                </marker>
+              </defs>
+              <!-- Eixos -->
+              <line x1="42" y1="158" x2="42" y2="20" stroke="#155734" stroke-width="2.5" marker-end="url(#arrowGreen)"></line>
+              <line x1="42" y1="158" x2="342" y2="158" stroke="#155734" stroke-width="2.5" marker-end="url(#arrowGreen)"></line>
+              <text x="26" y="26" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#155734">H</text>
+              <text x="192" y="178" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#155734">Caminho da reação</text>
+
+              <!-- Linha tracejada de referência dos reagentes -->
+              <line x1="145" y1="52" x2="295" y2="52" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="4 4"></line>
+
+              <!-- Curva -->
+              <path d="M 60 52 L 145 52 C 178 52, 186 128, 220 128 L 315 128" fill="none" stroke="#15643b" stroke-width="3.5" stroke-linecap="round"></path>
+
+              <!-- Labels -->
+              <text x="64" y="42" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#111827">Reagentes (Hᵣ)</text>
+              <text x="225" y="146" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#111827">Produtos (Hₚ)</text>
+
+              <!-- Seta ΔH -->
+              <line x1="258" y1="57" x2="258" y2="123" stroke="#d97706" stroke-width="2.2" marker-start="url(#arrowOrangeUp)" marker-end="url(#arrowOrangeDown)"></line>
+              <text x="268" y="94" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#c86a0f">ΔH &lt; 0</text>
+            </svg>
+          </div>
+        `;
+      }
+      if (type === 'formula-box') {
+        return `
+          <div class="my-3.5 bg-brand-50 border border-brand-100 rounded-xl py-3 px-4 text-center font-bold text-brand-900 text-base sm:text-lg tracking-wide">
+            ΔH = Hₚ − Hᵣ
+          </div>
+        `;
+      }
+      if (type === 'equation-box') {
+        return `
+          <div class="my-3.5 bg-brand-50 border border-brand-100 rounded-xl py-3 px-4 text-center font-bold text-brand-900 text-sm sm:text-base flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span>C<sub>(s)</sub> + O<sub>2(g)</sub> → CO<sub>2(g)</sub></span>
+            <span class="text-accent-600">ΔH = −394 kJ/mol</span>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function renderQuiz() {
+      if (!state.currentAttempt) return;
+      document.getElementById('quiz-student-display').textContent = state.currentAttempt.name;
+      const metaParts = [];
+      if (state.currentAttempt.turma) metaParts.push(`Turma: ${state.currentAttempt.turma}`);
+      if (state.currentAttempt.roll) metaParts.push(`Nº: ${state.currentAttempt.roll}`);
+      document.getElementById('quiz-meta-display').textContent = metaParts.join(' • ') || 'Participação registrada nesta sessão';
+
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      QUESTIONS.forEach(q => {
+        const card = document.createElement('article');
+        card.id = `question-${q.id}`;
+        card.className = 'bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-5 sm:p-6 scroll-mt-24';
+
+        const selectedLetter = state.currentAttempt.answers[q.id] || null;
+        const optionsHtml = q.options.map(opt => {
+          const isSelected = selectedLetter === opt.letter;
+          return `
+            <button
+              type="button"
+              data-qid="${q.id}"
+              data-letter="${opt.letter}"
+              class="option-card w-full text-left flex items-start gap-3 p-3 rounded-xl border ${isSelected ? 'selected' : 'border-gray-200 bg-white'} cursor-pointer"
+            >
+              <span class="option-letter shrink-0 w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center text-xs font-bold text-gray-700 mt-0.5">
+                ${opt.letter}
+              </span>
+              <span class="text-sm sm:text-[15px] text-gray-800 leading-snug">${escapeHtml(opt.text)}</span>
+            </button>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="bg-brand-700 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">QUESTÃO ${q.num}</span>
+            <span class="text-xs font-bold text-accent-600 uppercase tracking-wider">${escapeHtml(q.tag)}</span>
+          </div>
+          <p class="text-sm sm:text-base font-medium text-gray-900 leading-relaxed mb-3">${escapeHtml(q.text)}</p>
+          ${q.visual ? renderVisualBlock(q.visual) : ''}
+          ${q.afterVisualText ? `<p class="text-sm sm:text-base font-medium text-gray-900 leading-relaxed mb-3">${escapeHtml(q.afterVisualText)}</p>` : ''}
+          <div class="space-y-2.5 mt-3">
+            ${optionsHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.option-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qId = Number(btn.getAttribute('data-qid'));
+          const letter = btn.getAttribute('data-letter');
+          selectOption(qId, letter);
+        });
+      });
+
+      renderGabaritoAndProgress();
+    }
+
+    function selectOption(qId, letter) {
+      if (!state.currentAttempt) return;
+      state.currentAttempt.answers[qId] = letter;
+
+      const card = document.getElementById(`question-${qId}`);
+      if (card) {
+        card.querySelectorAll('.option-card').forEach(btn => {
+          const isMatch = btn.getAttribute('data-letter') === letter;
+          btn.classList.toggle('selected', isMatch);
+          btn.classList.toggle('border-gray-200', !isMatch);
+          btn.classList.toggle('bg-white', !isMatch);
+        });
+      }
+      renderGabaritoAndProgress();
+    }
+
+    function renderGabaritoAndProgress() {
+      const strip = document.getElementById('gabarito-strip');
+      strip.innerHTML = '';
+      const answers = state.currentAttempt ? state.currentAttempt.answers : {};
+      let answeredCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const chosen = answers[q.id];
+        if (chosen) answeredCount++;
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `gabarito-dot py-1.5 px-1 rounded-lg border text-xs font-bold cursor-pointer flex flex-col items-center justify-center leading-tight ${chosen ? 'answered' : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-brand-600'}`;
+        dot.innerHTML = `<span>${q.num}</span><span class="text-[10px] font-semibold opacity-90">${chosen || '—'}</span>`;
+        dot.addEventListener('click', () => {
+          const el = document.getElementById(`question-${q.id}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        strip.appendChild(dot);
+      });
+
+      document.getElementById('quiz-progress-text').textContent = `${answeredCount} / 10 respondidas`;
+      document.getElementById('quiz-progress-bar').style.width = `${(answeredCount / 10) * 100}%`;
+    }
+
+    function finalizeQuiz() {
+      if (!state.currentAttempt) return;
+      const missing = QUESTIONS.filter(q => !state.currentAttempt.answers[q.id]).map(q => q.num);
+      if (missing.length > 0) {
+        openModal({
+          title: 'Questões em branco',
+          bodyHtml: `<p>Você ainda não respondeu as seguintes questões: <strong>${missing.join(', ')}</strong>.</p><p>Deseja voltar para respondê-las ou finalizar mesmo assim? Questões sem resposta valem 0,0 ponto.</p>`,
+          actions: [
+            {
+              label: 'Voltar e revisar',
+              className: 'bg-white border border-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-xl text-sm hover:bg-gray-50 cursor-pointer'
+            },
+            {
+              label: 'Finalizar mesmo assim',
+              className: 'bg-accent-500 hover:bg-accent-600 text-white font-bold py-2 px-4 rounded-xl text-sm cursor-pointer',
+              onClick: () => commitAttemptResult()
+            }
+          ]
+        });
+        return;
+      }
+      commitAttemptResult();
+    }
+
+    function commitAttemptResult() {
+      let hits = 0;
+      const answersCopy = {};
+      QUESTIONS.forEach(q => {
+        const chosen = state.currentAttempt.answers[q.id] || '';
+        answersCopy[q.id] = chosen;
+        if (chosen === q.correct) hits++;
+      });
+
+      const score = hits * 1.0;
+      const record = {
+        id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name: state.currentAttempt.name,
+        turma: state.currentAttempt.turma || '',
+        roll: state.currentAttempt.roll || '',
+        submittedAt: new Date().toISOString(),
+        hits,
+        total: QUESTIONS.length,
+        score,
+        answers: answersCopy
+      };
+
+      state.db.unshift(record);
+      saveDB();
+      state.lastResult = record;
+      state.currentAttempt = null;
+      renderResult(record);
+      switchView('result');
+
+      const syncPill = document.getElementById('result-sync-pill');
+      const webhookUrl = getWebhookUrl();
+      if (webhookUrl) {
+        if (syncPill) {
+          syncPill.textContent = 'Enviando para planilha online...';
+          syncPill.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/25';
+        }
+        sendToGoogleSheet(record).then(status => {
+          if (!syncPill) return;
+          if (status === 'sent') {
+            record.synced = true;
+            saveDB();
+            syncPill.textContent = '✓ Enviado para a planilha do professor';
+            syncPill.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-200 text-brand-900';
+            showToast(`Nota de ${record.name} enviada para a planilha online!`);
+          } else {
+            syncPill.textContent = 'Salvo localmente (sem envio online)';
+            syncPill.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-200 text-amber-900';
+            showToast(`Salvo neste aparelho. Verifique a conexão ou URL da planilha.`);
+          }
+        });
+      } else {
+        if (syncPill) {
+          syncPill.textContent = 'Salvo localmente neste aparelho';
+          syncPill.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/25';
+        }
+        showToast(`Nota de ${record.name} salva na Base de Dados!`);
+      }
+    }
+
+    function renderResult(record) {
+      document.getElementById('result-student-name').textContent = record.name;
+      const meta = [formatDateTime(record.submittedAt)];
+      if (record.turma) meta.push(`Turma: ${record.turma}`);
+      if (record.roll) meta.push(`Nº: ${record.roll}`);
+      document.getElementById('result-student-meta').textContent = meta.join(' • ');
+
+      document.getElementById('result-score').textContent = formatScore(record.score);
+      document.getElementById('result-fraction').textContent = `de 10,0 pontos (${record.hits}/${record.total} acertos)`;
+
+      const approved = record.score >= 6;
+      const banner = document.getElementById('result-banner');
+      banner.className = approved
+        ? 'bg-gradient-to-br from-brand-900 to-brand-700 text-white px-6 py-7 text-center'
+        : 'bg-gradient-to-br from-amber-800 to-accent-600 text-white px-6 py-7 text-center';
+
+      const pill = document.getElementById('result-status-pill');
+      pill.textContent = approved ? 'Atingiu a média (≥ 6,0)' : 'Abaixo da média (< 6,0)';
+      pill.className = approved
+        ? 'inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-brand-900'
+        : 'inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900';
+
+      const list = document.getElementById('result-review-list');
+      list.innerHTML = QUESTIONS.map(q => {
+        const chosen = record.answers[q.id] || '';
+        const isCorrect = chosen === q.correct;
+        const correctOpt = q.options.find(o => o.letter === q.correct);
+        const chosenOpt = q.options.find(o => o.letter === chosen);
+
+        return `
+          <div class="border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/30'} rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-gray-800">Questão ${q.num} • ${escapeHtml(q.tag)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">
+                ${isCorrect ? '✓ Correta (+1,0)' : '✕ Errada (0,0)'}
+              </span>
+            </div>
+            <p class="text-sm text-gray-800 font-medium mb-2">${escapeHtml(q.text)}</p>
+            <p class="text-xs text-gray-700 mb-1">
+              <strong>Sua resposta:</strong> ${chosen ? `${chosen}) ${escapeHtml(chosenOpt ? chosenOpt.text : '')}` : 'Não respondida'}
+            </p>
+            ${!isCorrect ? `<p class="text-xs text-emerald-800 mb-1"><strong>Resposta correta:</strong> ${q.correct}) ${escapeHtml(correctOpt ? correctOpt.text : '')}</p>` : ''}
+            <p class="text-xs text-gray-600 mt-1.5 pt-1.5 border-t border-gray-200/70">
+              <strong>Comentário:</strong> ${escapeHtml(q.explanation)}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDB() {
+      const searchTerm = (document.getElementById('db-search').value || '').trim().toLowerCase();
+      const sortMode = document.getElementById('db-sort').value;
+
+      // KPIs sobre toda a base
+      const total = state.db.length;
+      document.getElementById('kpi-total').textContent = String(total);
+      if (total > 0) {
+        const sum = state.db.reduce((acc, r) => acc + r.score, 0);
+        const max = Math.max(...state.db.map(r => r.score));
+        const passed = state.db.filter(r => r.score >= 6).length;
+        document.getElementById('kpi-avg').textContent = formatScore(sum / total);
+        document.getElementById('kpi-max').textContent = formatScore(max);
+        document.getElementById('kpi-pass-rate').textContent = `${Math.round((passed / total) * 100)}%`;
+      } else {
+        document.getElementById('kpi-avg').textContent = '—';
+        document.getElementById('kpi-max').textContent = '—';
+        document.getElementById('kpi-pass-rate').textContent = '—';
+      }
+
+      let rows = state.db.filter(r => {
+        if (!searchTerm) return true;
+        return (
+          r.name.toLowerCase().includes(searchTerm) ||
+          (r.turma || '').toLowerCase().includes(searchTerm)
+        );
+      });
+
+      rows.sort((a, b) => {
+        if (sortMode === 'score_desc') return b.score - a.score;
+        if (sortMode === 'score_asc') return a.score - b.score;
+        if (sortMode === 'name_asc') return a.name.localeCompare(b.name, 'pt-BR');
+        return new Date(b.submittedAt) - new Date(a.submittedAt);
+      });
+
+      const tbody = document.getElementById('db-table-body');
+      const emptyEl = document.getElementById('db-empty-state');
+
+      if (total === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-gray-500">Nenhum participante encontrado para "${escapeHtml(searchTerm)}".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const approved = r.score >= 6;
+        return `
+          <tr class="hover:bg-brand-50/40 transition">
+            <td class="py-3 px-4 font-semibold text-gray-900 whitespace-nowrap">${escapeHtml(r.name)}</td>
+            <td class="py-3 px-3 text-gray-600 whitespace-nowrap">${escapeHtml(r.turma || '—')}</td>
+            <td class="py-3 px-3 text-center text-gray-600">${escapeHtml(r.roll || '—')}</td>
+            <td class="py-3 px-3 text-gray-600 text-xs whitespace-nowrap">${escapeHtml(formatDateTime(r.submittedAt))}</td>
+            <td class="py-3 px-3 text-center font-medium text-gray-800">${r.hits}/${r.total}</td>
+            <td class="py-3 px-3 text-center font-extrabold ${approved ? 'text-brand-800' : 'text-accent-600'}">${formatScore(r.score)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${approved ? 'Aprovado' : 'Reforço'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+              <button type="button" data-action="view" data-id="${r.id}" class="text-brand-700 hover:underline font-semibold text-xs cursor-pointer">Detalhes</button>
+              <button type="button" data-action="delete" data-id="${r.id}" class="text-red-600 hover:underline font-semibold text-xs cursor-pointer">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('button[data-action="view"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.db.find(x => x.id === btn.getAttribute('data-id'));
+          if (rec) openRecordDetails(rec);
+        });
+      });
+      tbody.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const rec = state.db.find(x => x.id === id);
+          if (!rec) return;
+          openModal({
+            title: 'Excluir registro?',
+            bodyHtml: `<p>Tem certeza que deseja remover a nota de <strong>${escapeHtml(rec.name)}</strong> (${formatScore(rec.score)} pts) da base de dados?</p>`,
+            actions: [
+              { label: 'Cancelar', className: 'bg-white border border-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-xl text-sm hover:bg-gray-50 cursor-pointer' },
+              {
+                label: 'Excluir',
+                className: 'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-xl text-sm cursor-pointer',
+                onClick: () => {
+                  state.db = state.db.filter(x => x.id !== id);
+                  saveDB();
+                  renderDB();
+                  showToast('Registro removido.');
+                }
+              }
+            ]
+          });
+        });
+      });
+    }
+
+    function openRecordDetails(rec) {
+      const cells = QUESTIONS.map(q => {
+        const chosen = rec.answers[q.id] || '—';
+        const ok = chosen === q.correct;
+        return `
+          <div class="border rounded-lg p-2 text-center ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}">
+            <div class="text-[10px] font-bold opacity-75">Q${q.num}</div>
+            <div class="text-sm font-extrabold">${escapeHtml(chosen)}</div>
+            ${!ok ? `<div class="text-[10px] font-semibold">Gab: ${q.correct}</div>` : `<div class="text-[10px] font-semibold">✓</div>`}
+          </div>
+        `;
+      }).join('');
+
+      openModal({
+        title: rec.name,
+        bodyHtml: `
+          <div class="bg-brand-50 rounded-xl p-3 flex flex-wrap justify-between gap-2 text-xs text-brand-900">
+            <span><strong>Turma:</strong> ${escapeHtml(rec.turma || '—')}</span>
+            <span><strong>Nº:</strong> ${escapeHtml(rec.roll || '—')}</span>
+            <span><strong>Data:</strong> ${escapeHtml(formatDateTime(rec.submittedAt))}</span>
+            <span><strong>Nota:</strong> ${formatScore(rec.score)} / 10,0</span>
+          </div>
+          <p class="text-xs font-bold text-gray-600 uppercase tracking-wider pt-1">Respostas Marcadas</p>
+          <div class="grid grid-cols-5 gap-2">${cells}</div>
+        `,
+        actions: [
+          {
+            label: 'Fechar',
+            className: 'bg-brand-700 hover:bg-brand-800 text-white font-semibold py-2 px-5 rounded-xl text-sm cursor-pointer'
+          }
+        ]
+      });
+    }
+
+    function exportCSV() {
+      if (state.db.length === 0) {
+        showToast('Não há registros para exportar ainda.');
+        return;
+      }
+      const headers = [
+        'Nome',
+        'Turma',
+        'Numero_Chamada',
+        'Data_Hora',
+        'Acertos',
+        'Nota',
+        'Situacao',
+        ...QUESTIONS.map(q => `Q${q.num}`)
+      ];
+
+      const escCsv = val => {
+        const s = String(val ?? '');
+        if (/[";\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+        return s;
+      };
+
+      const lines = [headers.join(';')];
+      state.db.forEach(r => {
+        const row = [
+          r.name,
+          r.turma || '',
+          r.roll || '',
+          formatDateTime(r.submittedAt),
+          r.hits,
+          formatScore(r.score),
+          r.score >= 6 ? 'Aprovado' : 'Reforço',
+          ...QUESTIONS.map(q => r.answers[q.id] || '')
+        ];
+        lines.push(row.map(escCsv).join(';'));
+      });
+
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      try {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'notas_simulado_termoquimica.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Planilha CSV exportada com sucesso!');
+      } catch {
+        // Fallback para copiar CSV
+        const ta = document.createElement('textarea');
+        ta.value = csvContent;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        showToast('CSV copiado para a área de transferência.');
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('nav-start').addEventListener('click', () => switchView('start'));
+    document.getElementById('nav-quiz').addEventListener('click', () => {
+      if (state.currentAttempt) switchView('quiz');
+    });
+    document.getElementById('nav-db').addEventListener('click', () => switchView('db'));
+    document.getElementById('btn-go-db-from-start').addEventListener('click', () => switchView('db'));
+    document.getElementById('btn-view-db-from-result').addEventListener('click', () => switchView('db'));
+    document.getElementById('btn-start-from-empty').addEventListener('click', () => switchView('start'));
+
+    document.getElementById('btn-new-participant').addEventListener('click', () => {
+      document.getElementById('start-form').reset();
+      document.getElementById('name-error').classList.add('hidden');
+      switchView('start');
+      setTimeout(() => document.getElementById('input-name').focus(), 100);
+    });
+
+    document.getElementById('start-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const nameInput = document.getElementById('input-name');
+      const nameVal = nameInput.value.trim();
+      const err = document.getElementById('name-error');
+
+      if (!nameVal) {
+        err.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+      err.classList.add('hidden');
+
+      state.currentAttempt = {
+        name: nameVal,
+        turma: document.getElementById('input-class').value.trim(),
+        roll: document.getElementById('input-roll').value.trim(),
+        startedAt: new Date().toISOString(),
+        answers: {}
+      };
+      renderQuiz();
+      switchView('quiz');
+    });
+
+    document.getElementById('btn-submit-quiz').addEventListener('click', finalizeQuiz);
+    document.getElementById('db-search').addEventListener('input', renderDB);
+    document.getElementById('db-sort').addEventListener('change', renderDB);
+    document.getElementById('btn-config-sheets').addEventListener('click', openSheetsConfigModal);
+    document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+
+    document.getElementById('btn-clear-db').addEventListener('click', () => {
+      if (state.db.length === 0) {
+        showToast('A base de dados já está vazia.');
+        return;
+      }
+      openModal({
+        title: 'Limpar toda a base de dados?',
+        bodyHtml: `<p>Isso apagará permanentemente os <strong>${state.db.length} registros</strong> salvos neste navegador. Essa ação não pode ser desfeita.</p>`,
+        actions: [
+          { label: 'Cancelar', className: 'bg-white border border-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-xl text-sm hover:bg-gray-50 cursor-pointer' },
+          {
+            label: 'Apagar tudo',
+            className: 'bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-xl text-sm cursor-pointer',
+            onClick: () => {
+              state.db = [];
+              saveDB();
+              renderDB();
+              showToast('Base de dados limpa.');
+            }
+          }
+        ]
+      });
+    });
+
+    document.getElementById('modal-close-x').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', e => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    // Inicialização
+    state.db = loadDB();
+    updateDbBadge();
+    updateSheetsStatusUI();
+    switchView('start');
+  </script>
+</body>
+</html>
